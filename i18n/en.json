@@ -1,0 +1,12 @@
+{
+  "name": "Hex Dictation",
+  "description": "A bar mic that moves with your voice while Hex records. Needs Hex, cava and a keybind.",
+  "set_while_active": "Show only while listening",
+  "set_while_active_text": "Hide the mic until a recording or transcription is running",
+  "set_width": "Width",
+  "set_width_text": "Number of bars while listening",
+  "tip_recording": "Recording",
+  "tip_transcribing": "Transcribing",
+  "tip_offline": "Hex isn't running",
+  "tip_idle": "Click to start or stop dictation\nRight-click to paste the last one"
+}
