@@ -19,7 +19,7 @@ BarFace {
     readonly property int bars: plugin.setting("bars", 12)
     readonly property real side: root.s(isCompact ? 22 : 28)
     // As wide as the bars while they show. A vertical bar has no room to grow.
-    readonly property real span: (recording || transcribing || isPreview) && !isVertical
+    readonly property real span: (recording || transcribing) && !isVertical
         ? Math.max(side, bars * root.s(3) + (bars - 1) * root.s(2)) : side
 
     NumberAnimation on phase {
@@ -33,10 +33,11 @@ BarFace {
     padding: s(5)
     tooltip: recording ? plugin.t("tip_recording", "Recording")
         : transcribing ? plugin.t("tip_transcribing", "Transcribing")
+        : status === "denied" ? plugin.t("tip_no_permission", "Not allowed to run programs")
         : status === "offline" ? plugin.t("tip_offline", "Hex isn't running")
         : plugin.t("tip_idle", "Click to start or stop dictation\nRight-click to paste the last one")
-    onClicked: if (plugin.main) plugin.main.run(["dictation", "toggle"])
-    onRightClicked: if (plugin.main) plugin.main.run(["paste-last"])
+    onClicked: if (!isPreview && plugin.main) plugin.main.run(["dictation", "toggle"])
+    onRightClicked: if (!isPreview && plugin.main) plugin.main.run(["paste-last"])
 
     Item {
         width: root.span
@@ -45,7 +46,7 @@ BarFace {
         PluginIcon {
             anchors.centerIn: parent
             visible: !root.recording && !root.transcribing
-            text: root.status === "offline" ? "󰍭" : "󰍬"
+            text: root.status === "offline" || root.status === "denied" ? "󰍭" : "󰍬"
             font.pixelSize: root.s(15)
         }
 

@@ -10,6 +10,9 @@ PluginMain {
     property string status: "idle"
     property real pokedAt: 0
     property bool asking: false
+    // Nothing may keep running once the permission to run programs is taken away.
+    readonly property bool allowed: plugin !== null && plugin.permissions.has("exec")
+    onAllowedChanged: if (plugin) allowed ? poke() : deny()
 
     // One 0 to 1 value per bar, from the default microphone.
     readonly property int bars: plugin ? plugin.setting("bars", 12) : 12
@@ -25,7 +28,7 @@ PluginMain {
     Process {
         command: ["bash", "-c", "exec cava -p <(sed \"s/^bars = .*/bars = $1/\" \"$2\")", "bash",
             String(root.bars), String(Qt.resolvedUrl("cava.conf")).replace("file://", "")]
-        running: root.status === "recording" && !root.restarting
+        running: root.allowed && root.status === "recording" && !root.restarting
         stdout: SplitParser {
             onRead: line => {
                 const v = line.split(";").filter(x => x !== "").map(x => Math.min(1, Number(x) / 100));
@@ -36,9 +39,12 @@ PluginMain {
     }
 
     function ask() {
-        if (asking || !plugin) return;
+        if (!plugin) return;
+        if (!allowed) return deny();
+        if (asking) return;
         asking = plugin.exec(["hex", "status", "--json"], (code, out) => {
             root.asking = false;
+            if (!root.allowed) return;
             let state = "";
             if (code === 0) {
                 try {
@@ -49,9 +55,17 @@ PluginMain {
             // The microphone can take a moment to open after the key goes down.
             if (root.status !== "recording" && root.status !== "transcribing" && Date.now() - root.pokedAt > 2000) poll.stop();
         });
+        if (!asking) deny();
+    }
+
+    function deny() {
+        poll.stop();
+        asking = false;
+        status = "denied";
     }
 
     function poke() {
+        if (!allowed) return deny();
         pokedAt = Date.now();
         poll.start();
         ask();

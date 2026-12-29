@@ -7,6 +7,7 @@
   "set_width_text": "Number of bars while listening",
   "tip_recording": "Recording",
   "tip_transcribing": "Transcribing",
+  "tip_no_permission": "Not allowed to run programs",
   "tip_offline": "Hex isn't running",
   "tip_idle": "Click to start or stop dictation\nRight-click to paste the last one"
 }
